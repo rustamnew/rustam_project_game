@@ -1,0 +1,48 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+   provider = "prisma-client"
+  // provider = "prisma-client-js"
+  // output   = "../node_modules/.prisma/client"
+   output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id @default(uuid())
+  login         String    @unique
+  passwordHash  String
+  name          String
+  avatarUrl     String?
+  gender        String?
+  birthday      DateTime?
+  createdAt     DateTime  @default(now())
+  settings      Json      @default("{}")
+  
+  duelsAsP1     Duel[]    @relation("P1")
+  duelsAsP2     Duel[]    @relation("P2")
+  wins          Duel[]    @relation("Winner")
+}
+
+model Duel {
+  id            String   @id @default(uuid())
+  player1Id     String
+  player2Id     String?
+  winnerId      String?
+  p1Reaction    Int?
+  p2Reaction    Int?
+  createdAt     DateTime @default(now())
+  finishedAt    DateTime?
+  players       Json     @default("[]")
+
+  player1       User     @relation("P1", fields: [player1Id], references: [id])
+  player2       User?    @relation("P2", fields: [player2Id], references: [id])
+  winner        User?    @relation("Winner", fields: [winnerId], references: [id])
+}
